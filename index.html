@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,13 +9,15 @@
         .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { text-align: center; color: #2c3e50; }
         .user-info { margin-bottom: 30px; padding: 20px; background: #e8f4f8; border-radius: 5px; }
-        .user-info input { padding: 10px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; width: calc(45% - 22px); }
+        .user-info input { padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; width: calc(50% - 22px); }
         .question { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
         .question p { font-weight: bold; }
-        .options label { display: block; margin: 10px 0; cursor: pointer; }
+        .options label { display: block; margin: 10px 0; cursor: pointer; padding: 5px; border-radius: 4px; }
+        .options label:hover { background-color: #f0f0f0; }
         .btn { display: block; width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; margin-top: 20px; }
         .btn:hover { background: #219150; }
-        #result { margin-top: 20px; padding: 20px; display: none; text-align: center; font-size: 20px; font-weight: bold; }
+        .btn:disabled { background: #95a5a6; cursor: not-allowed; }
+        #result { margin-top: 20px; padding: 20px; display: none; text-align: center; font-size: 20px; font-weight: bold; background: #d4edda; border-radius: 5px; }
     </style>
 </head>
 <body>
@@ -25,11 +26,10 @@
         
         <div class="user-info">
             <input type="text" id="userName" placeholder="Nama Lengkap" required>
-            <input type="text" id="userClass" placeholder="Kelas" required>
+            <input type="text" id="userClass" placeholder="Kelas (Contoh: 9C)" required>
         </div>
 
         <form id="quizForm">
-            <!-- Questions 1-35 -->
             <div id="quizContainer"></div>
             <button type="button" class="btn" onclick="submitQuiz()">Kirim Jawaban</button>
         </form>
@@ -39,40 +39,40 @@
 
     <script>
         const questions = [
-            { q: "Ketika menghadapi masalah besar seperti mengelola perpustakaan sekolah, kita membaginya menjadi bagian kecil seperti pendataan buku, pendaftaran anggota, dan sistem peminjaman. Teknik ini disebut...", a: "Dekomposisi", options: ["Dekomposisi", "Abstraksi", "Algoritma", "Pengenalan Pola"] },
-            { q: "Perhatikan urutan bilangan berikut: 2, 4, 8, 16, ... Bilangan selanjutnya yang sesuai dengan pola tersebut adalah...", a: "32", options: ["32", "24", "20", "64"] },
-            { q: "Manakah perilaku yang mencerminkan etika digital yang baik saat berkomunikasi di media sosial?", a: "Menggunakan bahasa yang sopan dan tidak menyebarkan hoaks", options: ["Menggunakan bahasa yang sopan dan tidak menyebarkan hoaks", "Mengomentari fisik orang lain dengan maksud bercanda", "Membagikan data pribadi orang lain tanpa izin", "Langsung menyebarkan berita yang belum jelas sumbernya"] },
+            { q: "Ketika menghadapi masalah besar seperti mengelola perpustakaan sekolah, kita membaginya menjadi bagian kecil seperti pendataan buku, pendaftaran anggota, dan sistem peminjaman. Teknik ini disebut...", a: "Dekomposisi", options: ["Abstraksi", "Dekomposisi", "Algoritma", "Pengenalan Pola"] },
+            { q: "Perhatikan urutan bilangan berikut: 2, 4, 8, 16, ... Bilangan selanjutnya yang sesuai dengan pola tersebut adalah...", a: "32", options: ["24", "20", "32", "64"] },
+            { q: "Manakah perilaku yang mencerminkan etika digital yang baik saat berkomunikasi di media sosial?", a: "Menggunakan bahasa yang sopan dan tidak menyebarkan hoaks", options: ["Mengomentari fisik orang lain dengan maksud bercanda", "Membagikan data pribadi orang lain tanpa izin", "Menggunakan bahasa yang sopan dan tidak menyebarkan hoaks", "Langsung menyebarkan berita yang belum jelas sumbernya"] },
             { q: "Untuk menjaga keamanan akun digital, kriteria password yang paling kuat adalah...", a: "Kombinasi huruf besar, huruf kecil, angka, dan simbol", options: ["Kombinasi huruf besar, huruf kecil, angka, dan simbol", "Tanggal lahir pengguna agar mudah diingat", "Nama lengkap dengan tambahan angka 123", "Kata yang sama dengan nama pengguna (username)"] },
-            { q: "Jika ingin mengetahui jenis jajanan favorit teman sekelas secara akurat, metode pengumpulan data yang paling tepat adalah...", a: "Kuesioner atau Angket", options: ["Kuesioner atau Angket", "Membaca buku di perpustakaan", "Melihat ramalan cuaca", "Mendengarkan radio"] },
-            { q: "Senin: 15, Selasa: 20, Rabu: 10, Kamis: 25. Berdasarkan data tersebut, pada hari apa pengunjung paling sedikit?", a: "Rabu", options: ["Rabu", "Senin", "Kamis", "Selasa"] },
-            { q: "Urutan langkah yang tepat untuk menyalakan komputer adalah...", a: "Sambungkan kabel daya, tekan tombol power monitor, tekan tombol power CPU", options: ["Sambungkan kabel daya, tekan tombol power monitor, tekan tombol power CPU", "Tekan tombol power CPU, cabut kabel daya, matikan monitor", "Buka aplikasi Word, tekan tombol power, pasang kabel", "Tekan tombol keyboard, nyalakan printer, sambungkan kabel daya"] },
-            { q: "Pada simbol flowchart, bentuk 'Belah Ketupat' (Diamond) digunakan untuk menunjukkan...", a: "Keputusan (Percabangan/Decision)", options: ["Keputusan (Percabangan/Decision)", "Awal dan Akhir (Terminator)", "Proses (Process)", "Input/Output data"] },
-            { q: "Dalam membuat aplikasi peta digital, pengembang hanya menampilkan nama jalan tanpa menggambar setiap pohon. Proses ini disebut...", a: "Abstraksi", options: ["Abstraksi", "Algoritma", "Dekomposisi", "Evaluasi"] },
-            { q: "Algoritma untuk menentukan bilangan genap atau ganjil adalah...", a: "Bagi bilangan dengan 2, jika sisa bagi 0 maka genap, jika tidak maka ganjil", options: ["Bagi bilangan dengan 2, jika sisa bagi 0 maka genap, jika tidak maka ganjil", "Kalikan bilangan dengan 2, hasil selalu ganjil", "Tambahkan 1 pada bilangan, jika hasilnya besar berarti genap", "Kurangi bilangan dengan 10 terus menerus"] },
-            { q: "Video yang dihapus tapi sudah diunduh orang lain menunjukkan dampak dari...", a: "Jejak Digital", options: ["Jejak Digital", "Bandwidth internet", "Kecepatan akses", "Kapasitas memori"] },
-            { q: "Cara menggunakan gambar internet tanpa melanggar hak cipta adalah...", a: "Mencari gambar dengan lisensi Creative Commons dan mencantumkan sumbernya", options: ["Mencari gambar dengan lisensi Creative Commons dan mencantumkan sumbernya", "Mengaku bahwa gambar tersebut adalah karya sendiri", "Menghapus watermark gambar", "Mengambil gambar apa saja selama tidak dijual"] },
+            { q: "Jika ingin mengetahui jenis jajanan favorit teman sekelas secara akurat, metode pengumpulan data yang paling tepat adalah...", a: "Kuesioner atau Angket", options: ["Membaca buku di perpustakaan", "Melihat ramalan cuaca", "Mendengarkan radio", "Kuesioner atau Angket"] },
+            { q: "Senin: 15, Selasa: 20, Rabu: 10, Kamis: 25. Berdasarkan data tersebut, pada hari apa pengunjung paling sedikit?", a: "Rabu", options: ["Senin", "Rabu", "Kamis", "Selasa"] },
+            { q: "Urutan langkah yang tepat untuk menyalakan komputer adalah...", a: "Sambungkan kabel daya, tekan tombol power monitor, tekan tombol power CPU", options: ["Tekan tombol power CPU, cabut kabel daya, matikan monitor", "Buka aplikasi Word, tekan tombol power, pasang kabel", "Sambungkan kabel daya, tekan tombol power monitor, tekan tombol power CPU", "Tekan tombol keyboard, nyalakan printer, sambungkan kabel daya"] },
+            { q: "Pada simbol flowchart, bentuk 'Belah Ketupat' (Diamond) digunakan untuk menunjukkan...", a: "Keputusan (Percabangan/Decision)", options: ["Awal dan Akhir (Terminator)", "Proses (Process)", "Keputusan (Percabangan/Decision)", "Input/Output data"] },
+            { q: "Dalam membuat aplikasi peta digital, pengembang hanya menampilkan nama jalan tanpa menggambar setiap pohon. Proses ini disebut...", a: "Abstraksi", options: ["Algoritma", "Abstraksi", "Dekomposisi", "Evaluasi"] },
+            { q: "Algoritma untuk menentukan bilangan genap atau ganjil adalah...", a: "Bagi bilangan dengan 2, jika sisa bagi 0 maka genap, jika tidak maka ganjil", options: ["Kalikan bilangan dengan 2, hasil selalu ganjil", "Bagi bilangan dengan 2, jika sisa bagi 0 maka genap, jika tidak maka ganjil", "Tambahkan 1 pada bilangan, jika hasilnya besar berarti genap", "Kurangi bilangan dengan 10 terus menerus"] },
+            { q: "Video yang dihapus tapi sudah diunduh orang lain menunjukkan dampak dari...", a: "Jejak Digital", options: ["Bandwidth internet", "Jejak Digital", "Kecepatan akses", "Kapasitas memori"] },
+            { q: "Cara menggunakan gambar internet tanpa melanggar hak cipta adalah...", a: "Mencari gambar dengan lisensi Creative Commons dan mencantumkan sumbernya", options: ["Mengaku bahwa gambar tersebut adalah karya sendiri", "Menghapus watermark gambar", "Mencari gambar dengan lisensi Creative Commons dan mencantumkan sumbernya", "Mengambil gambar apa saja selama tidak dijual"] },
             { q: "Jika batang bulan Desember di grafik hujan paling tinggi, maka...", a: "Curah hujan tertinggi terjadi pada bulan Desember", options: ["Curah hujan tertinggi terjadi pada bulan Desember", "Bulan Desember adalah bulan yang paling kering", "Tidak ada hujan di bulan lain", "Total hujan setahun sama dengan Desember"] },
-            { q: "Rata-rata dari nilai 80, 75, 90, 85 adalah...", a: "82.5", options: ["82.5", "80", "85", "90"] },
-            { q: "Jika X = 10, dimasukkan ke: Jika X > 10 tampil 'Besar', jika tidak tampil 'Kecil'. Outputnya?", a: "Kecil", options: ["Kecil", "Besar", "Besar dan Kecil", "Error"] },
-            { q: "Fungsi blok 'when flag clicked' di Scratch adalah...", a: "Memulai jalannya program", options: ["Memulai jalannya program", "Mengubah warna", "Menggerakkan karakter", "Menghentikan suara"] },
-            { q: "Skor = 75. 'if (skor >= 75) print('Lulus') else print('Remidi')'. Output?", a: "Lulus", options: ["Lulus", "Remidi", "LulusRemidi", "Kosong"] },
-            { q: "Barang A laku 100 unit, Barang B laku 5 unit. Keputusan logis?", a: "Memperbanyak stok barang A", options: ["Memperbanyak stok barang A", "Menghapus barang A", "Memperbanyak stok barang B", "Menutup toko"] },
-            { q: "Tindakan saat menerima link hadiah uang dari nomor tak dikenal?", a: "Mengabaikan pesan dan memblokir nomor tersebut", options: ["Mengabaikan pesan dan memblokir nomor tersebut", "Membuka link", "Menyebarkan link", "Membalas pesan"] },
+            { q: "Rata-rata dari nilai 80, 75, 90, 85 adalah...", a: "82.5", options: ["80", "85", "90", "82.5"] },
+            { q: "Jika X = 10, dimasukkan ke: Jika X > 10 tampil 'Besar', jika tidak tampil 'Kecil'. Outputnya?", a: "Kecil", options: ["Besar", "Kecil", "Besar dan Kecil", "Error"] },
+            { q: "Fungsi blok 'when flag clicked' di Scratch adalah...", a: "Memulai jalannya program", options: ["Mengubah warna", "Menggerakkan karakter", "Memulai jalannya program", "Menghentikan suara"] },
+            { q: "Skor = 75. Jika (skor >= 75) cetak 'Lulus' selain itu cetak 'Remidi'. Outputnya?", a: "Lulus", options: ["Lulus", "Remidi", "LulusRemidi", "Kosong"] },
+            { q: "Barang A laku 100 unit, Barang B laku 5 unit. Keputusan logis?", a: "Memperbanyak stok barang A", options: ["Menghapus barang A", "Memperbanyak stok barang B", "Memperbanyak stok barang A", "Menutup toko"] },
+            { q: "Tindakan saat menerima link hadiah uang dari nomor tak dikenal?", a: "Mengabaikan pesan dan memblokir nomor tersebut", options: ["Membuka link", "Menyebarkan link", "Mengabaikan pesan dan memblokir nomor tersebut", "Membalas pesan"] },
             { q: "Strategi belajar cerdas cermat dengan bagi sub-bab dan jadwal rutin adalah aplikasi...", a: "Dekomposisi dan Algoritma", options: ["Dekomposisi dan Algoritma", "Membeli buku banyak", "Berdoa tanpa belajar", "Menunggu bocoran"] },
-            { q: "Solusi lampu lalu lintas pintar berbasis AI untuk kemacetan adalah solusi...", a: "Komputasional", options: ["Komputasional", "Manual", "Estetika", "Reaktif"] },
+            { q: "Solusi lampu lalu lintas pintar berbasis AI untuk kemacetan adalah solusi...", a: "Komputasional", options: ["Manual", "Estetika", "Reaktif", "Komputasional"] },
             { q: "Simulasi terbang mengabaikan menu makanan penumpang adalah contoh...", a: "Abstraksi lanjutan", options: ["Abstraksi lanjutan", "Visualisasi data", "Debugging", "Struktur kontrol"] },
-            { q: "Programmer memicu konten kontroversial demi engagement secara etika adalah...", a: "Buruk, karena mengabaikan kesehatan mental", options: ["Buruk, karena mengabaikan kesehatan mental", "Sangat baik", "Biasa saja", "Bagus"] },
-            { q: "Solusi perlindungan data maksimal perusahaan adalah...", a: "Enkripsi data dan autentikasi dua faktor (2FA)", options: ["Enkripsi data dan autentikasi dua faktor (2FA)", "Antivirus gratis", "Buku tulis manual", "Berbagi password"] },
-            { q: "Payung laku keras saat hujan. Kesimpulannya?", a: "Terdapat hubungan korelasi antara cuaca hujan dan kebutuhan payung", options: ["Terdapat hubungan korelasi antara cuaca hujan dan kebutuhan payung", "Hujan disebabkan payung", "Payung tak guna saat kemarau", "Harga payung selalu mahal"] },
-            { q: "Listrik naik tapi biaya tetap mendatar di grafik mengindikasikan...", a: "Ada subsidi biaya atau perubahan tarif", options: ["Ada subsidi biaya atau perubahan tarif", "Listrik tak dipakai", "Grafik salah", "Biaya selalu sama"] },
-            { q: "80% kecelakaan di tikungan saat lampu mati. Keputusan?", a: "Mempasang lampu penerangan jalan", options: ["Mempasang lampu penerangan jalan", "Menutup jalan", "Mengecat aspal", "Menyalahkan driver"] },
-            { q: "Linear search paling lambat jika data ada di...", a: "Posisi paling akhir dalam daftar", options: ["Posisi paling akhir dalam daftar", "Posisi awal", "Posisi tengah", "Data tidak ada"] },
-            { q: "Repeat 5 times: Print 'Halo'. Berapa kali kata 'Halo' muncul?", a: "5 kali", options: ["5 kali", "4 kali", "1 kali", "Selamanya"] },
+            { q: "Programmer memicu konten kontroversial demi engagement secara etika adalah...", a: "Buruk, karena mengabaikan kesehatan mental", options: ["Sangat baik", "Buruk, karena mengabaikan kesehatan mental", "Biasa saja", "Bagus"] },
+            { q: "Solusi perlindungan data maksimal perusahaan adalah...", a: "Enkripsi data dan autentikasi dua faktor (2FA)", options: ["Antivirus gratis", "Enkripsi data dan autentikasi dua faktor (2FA)", "Buku tulis manual", "Berbagi password"] },
+            { q: "Payung laku keras saat hujan. Kesimpulannya?", a: "Terdapat hubungan korelasi antara cuaca hujan dan kebutuhan payung", options: ["Hujan disebabkan payung", "Terdapat hubungan korelasi antara cuaca hujan dan kebutuhan payung", "Payung tak guna saat kemarau", "Harga payung selalu mahal"] },
+            { q: "Listrik naik tapi biaya tetap mendatar di grafik mengindikasikan...", a: "Ada subsidi biaya atau perubahan tarif", options: ["Listrik tak dipakai", "Grafik salah", "Ada subsidi biaya atau perubahan tarif", "Biaya selalu sama"] },
+            { q: "80% kecelakaan di tikungan saat lampu mati. Keputusan?", a: "Mempasang lampu penerangan jalan", options: ["Menutup jalan", "Mempasang lampu penerangan jalan", "Mengecat aspal", "Menyalahkan driver"] },
+            { q: "Linear search paling lambat jika data ada di...", a: "Posisi paling akhir dalam daftar", options: ["Posisi awal", "Posisi tengah", "Posisi paling akhir dalam daftar", "Data tidak ada"] },
+            { q: "Repeat 5 times: Print 'Halo'. Berapa kali kata 'Halo' muncul?", a: "5 kali", options: ["4 kali", "1 kali", "5 kali", "Selamanya"] },
             { q: "Struktur untuk tindakan berbeda berdasarkan suhu (panas, hangat, dingin)?", a: "If - Else If - Else", options: ["If - Else If - Else", "Repeat Until", "Sequential", "Input Only"] },
-            { q: "Kesalahan tulis 'prnit' yang seharusnya 'print' disebut...", a: "Syntax Error", options: ["Syntax Error", "Logical Error", "Runtime Error", "Hardware Error"] },
-            { q: "Logika parkir otomatis: Jika kapasitas penuh, palang tak buka.", a: "Jika (mobil_masuk < kapasitas) maka buka_pintu, jika tidak tampil 'Penuh'", options: ["Jika (mobil_masuk < kapasitas) maka buka_pintu, jika tidak tampil 'Penuh'", "Buka pintu terus", "Tutup selamanya", "Jika kapasitas 0 buka pintu"] },
+            { q: "Kesalahan tulis 'prnit' yang seharusnya 'print' disebut...", a: "Syntax Error", options: ["Logical Error", "Runtime Error", "Syntax Error", "Hardware Error"] },
+            { q: "Logika parkir otomatis: Jika kapasitas penuh, palang tak buka.", a: "Jika (mobil_masuk < kapasitas) maka buka_pintu, jika tidak tampil 'Penuh'", options: ["Buka pintu terus", "Tutup selamanya", "Jika kapasitas 0 buka pintu", "Jika (mobil_masuk < kapasitas) maka buka_pintu, jika tidak tampil 'Penuh'"] },
             { q: "Membagi masalah sampah menjadi pemilahan, angkut, olah adalah...", a: "Pemodelan masalah secara sistemik", options: ["Pemodelan masalah secara sistemik", "Abstraksi sederhana", "Perulangan", "Evaluasi dataset"] },
-            { q: "Nilai turun saat banyak libur. Evaluasinya?", a: "Libur yang terlalu lama cenderung menurunkan fokus belajar", options: ["Libur yang terlalu lama cenderung menurunkan fokus belajar", "Hapus libur", "Belajar 24 jam", "Tak ada arti"] },
+            { q: "Nilai turun saat banyak libur. Evaluasinya?", a: "Libur yang terlalu lama cenderung menurunkan fokus belajar", options: ["Hapus libur", "Belajar 24 jam", "Libur yang terlalu lama cenderung menurunkan fokus belajar", "Tak ada arti"] },
             { q: "Definisi program komputer adalah...", a: "Kumpulan instruksi untuk melakukan tugas spesifik pada komputer", options: ["Kumpulan instruksi untuk melakukan tugas spesifik pada komputer", "Bagian fisik", "Orang/Brainware", "Aliran listrik"] }
         ];
 
@@ -87,49 +87,47 @@
         });
 
         function submitQuiz() {
-    const name = document.getElementById('userName').value;
-    const uClass = document.getElementById('userClass').value;
-    const btn = document.querySelector('.btn');
+            const name = document.getElementById('userName').value;
+            const uClass = document.getElementById('userClass').value;
+            const btn = document.querySelector('.btn');
 
-    if(!name || !uClass) { 
-        alert('Mohon isi Nama dan Kelas terlebih dahulu!'); 
-        return; 
-    }
+            if(!name || !uClass) { 
+                alert('Mohon isi Nama dan Kelas terlebih dahulu!'); 
+                return; 
+            }
 
-    // Hitung Skor
-    let score = 0;
-    questions.forEach((item, index) => {
-        const selected = document.querySelector(`input[name="q${index}"]:checked`);
-        if(selected && selected.value === item.a) score++;
-    });
-    const finalScore = (score / questions.length) * 100;
+            let score = 0;
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if(selected && selected.value === item.a) score++;
+            });
+            const finalScore = (score / questions.length) * 100;
 
-    // Ubah status tombol agar siswa tahu proses sedang berjalan
-    btn.innerHTML = "Sedang Mengirim...";
-    btn.disabled = true;
+            btn.innerHTML = "Sedang Mengirim...";
+            btn.disabled = true;
 
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbxrSPur0D3BxF_L2qnFe_mupic7q3YLRwVR0VNJmpO-033TKicNkbRuCyr5iNdovnC9/exec';
-    
-    fetch(scriptURL, {
-        method: 'POST',
-        mode: 'no-cors',
-        cache: 'no-cache',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nama: name, kelas: uClass, skor: finalScore.toFixed(2) })
-    })
-    .then(() => {
-        alert('Terima Kasih! Skor berhasil dikirim ke Google Sheet.');
-        document.getElementById('result').style.display = 'block';
-        document.getElementById('result').innerHTML = `Halo ${name}, Skor Anda: ${finalScore.toFixed(2)}`;
-        btn.innerHTML = "Sudah Terkirim";
-    })
-    .catch(error => {
-        alert('Gagal mengirim data. Periksa koneksi internet atau URL Script.');
-        console.error('Error!', error.message);
-        btn.innerHTML = "Kirim Ulang";
-        btn.disabled = false;
-    });
-}
+            // Masukkan URL Google Script Anda di bawah ini
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxrSPur0D3BxF_L2qnFe_mupic7q3YLRwVR0VNJmpO-033TKicNkbRuCyr5iNdovnC9/exec';
+            
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nama: name, kelas: uClass, skor: finalScore.toFixed(2) })
+            })
+            .then(() => {
+                alert('Terima Kasih! Skor berhasil dikirim.');
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result').innerHTML = `Halo ${name} (${uClass}), Skor Anda: ${finalScore.toFixed(2)}`;
+                btn.innerHTML = "Selesai Terkirim";
+            })
+            .catch(error => {
+                alert('Gagal mengirim data. Cek koneksi internet.');
+                btn.innerHTML = "Kirim Ulang";
+                btn.disabled = false;
+            });
+        }
     </script>
 </body>
 </html>
